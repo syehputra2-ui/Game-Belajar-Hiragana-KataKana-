@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Belajar Hiragana & Katakana — Super Interaktif (Mobile+)</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb;
+    --accent:#22d3ee; --accent-2:#a78bfa; --good:#34d399; --bad:#f87171; --warn:#f59e0b; --kana-size:26px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:16px;
+    --touch:48px;
+  }
+  :root[data-theme="light"]{
+    --bg:#f8fafc; --panel:#ffffff; --muted:#64748b; --text:#0f172a;
+    --accent:#06b6d4; --accent-2:#8b5cf6; --good:#16a34a; --bad:#ef4444; --warn:#d97706;
+    --shadow:0 10px 30px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text)}
+  header{text-align:center; padding:12px 10px; position:sticky; top:0; z-index:10; backdrop-filter:saturate(1.2) blur(8px)}
+  .time{font-size:clamp(24px,5.5vw,40px); font-weight:800}
+  .date{font-size:clamp(12px,3.6vw,16px); color:var(--muted)}
+
+  .wrap{max-width:1100px; margin:0 auto; padding:10px 10px 90px}
+  .topbar{display:grid; gap:12px}
+  @media (min-width: 960px){.topbar{grid-template-columns: 1.3fr 1fr}}
+
+  .panel{background:linear-gradient(180deg,#0b1220,#0a0f1a); border:1px solid #1f2937; border-radius:var(--radius); box-shadow:var(--shadow); padding:12px}
+  [data-theme="light"] .panel{background:linear-gradient(180deg,#ffffff,#f3f4f6); border:1px solid #e5e7eb}
+  .panel h2{margin:0 0 8px; font-size:16px; color:#c7d2fe}
+  [data-theme="light"] .panel h2{color:#6d28d9}
+
+  .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .controls .group{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  label{font-size:13px; color:var(--muted)}
+
+  button, select, input[type="range"], input[type="text"], input[type="search"]{background:#0b1526; color:var(--text); border:1px solid #243041; border-radius:12px; padding:10px 14px; font-size:14px; outline:none; transition:transform .08s ease, border-color .2s; min-height:var(--touch)}
+  [data-theme="light"] button, [data-theme="light"] select, [data-theme="light"] input{background:#f1f5f9; border:1px solid #e2e8f0; color:#0f172a}
+  input[type="text"], input[type="search"]{padding:10px}
+  button:active{transform:scale(.98)}
+  button:focus-visible, select:focus-visible, input:focus-visible{outline:2px solid var(--accent)}
+  .btn{cursor:pointer}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#0b1220; font-weight:700; border:none}
+  .btn.ghost{background:#0b1526}
+  [data-theme="light"] .btn.ghost{background:#e2e8f0}
+  .btn.success{background:var(--good); color:#052e1b; border:none; font-weight:700}
+  .btn.warn{background:var(--warn); color:#3b2100; border:none; font-weight:700}
+  .btn.icon{padding:10px; width:42px; height:42px; display:grid; place-items:center}
+
+  .progress{display:grid; gap:10px}
+  .progress-row{display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center}
+  .bar{height:14px; width:100%; background:#0b1526; border:1px solid #243041; border-radius:999px; overflow:hidden}
+  [data-theme="light"] .bar{background:#e5e7eb; border-color:#cbd5e1}
+  .bar > span{display:block; height:100%; width:0; background:linear-gradient(90deg,#ff3b3b,#ff8a3b); transition:width .8s ease}
+  .percent{font-variant-numeric:tabular-nums; text-align:right; color:var(--muted); font-size:12px}
+
+  /* Study grid */
+  .grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(92px,1fr)); gap:10px}
+  @media (min-width:600px){.grid{grid-template-columns: repeat(auto-fill, minmax(110px,1fr));}}
+  .card{position:relative; height:98px; perspective:800px; cursor:pointer}
+  .card-inner{position:absolute; inset:0; border-radius:12px; background:#0b1526; border:1px solid #243041; display:flex; align-items:center; justify-content:center; padding:8px; transition: transform .6s; transform-style:preserve-3d}
+  [data-theme="light"] .card-inner{background:#f1f5f9; border-color:#e2e8f0}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .face{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; backface-visibility:hidden; border-radius:12px}
+  .front{font-size:var(--kana-size)}
+  .back{transform:rotateY(180deg); background:#1b2436; color:#e9d5ff; font-size:14px; text-align:center; padding:6px}
+  [data-theme="light"] .back{background:#ede9fe; color:#1f2937}
+  .tag{position:absolute; top:6px; left:8px; font-size:10px; color:#7dd3fc; opacity:.8}
+  .fav{position:absolute; top:6px; right:8px; font-size:16px; opacity:.9}
+
+  /* Quiz */
+  .quiz{display:grid; gap:10px}
+  .quiz-card{position:relative; min-height:140px; display:flex; align-items:center; justify-content:center; border-radius:14px; border:1px solid #243041; background:radial-gradient(600px 300px at 30% -20%, #14213a, transparent), #0b1526; box-shadow:var(--shadow)}
+  [data-theme="light"] .quiz-card{background:radial-gradient(600px 300px at 30% -20%, #e5e7eb, transparent), #ffffff; border-color:#e5e7eb}
+  .prompt{font-size:clamp(28px,8vw,42px); font-weight:800; text-align:center}
+  .sub{font-size:12px; color:var(--muted); margin-top:6px; text-align:center}
+  .choices{display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:8px}
+  .choice{padding:14px; text-align:center; border-radius:12px; border:1px solid #243041; background:#0b1526; cursor:pointer; font-size:15px; min-height:var(--touch)}
+  [data-theme="light"] .choice{background:#f8fafc; border-color:#e2e8f0}
+  .choice.correct{outline:3px solid var(--good)}
+  .choice.wrong{outline:3px solid var(--bad)}
+
+  .stats{display:flex; gap:8px; flex-wrap:wrap; color:var(--muted)}
+  .stats .pill{background:#0b1526; border:1px solid #243041; border-radius:999px; padding:6px 10px; font-size:12px}
+  [data-theme="light"] .stats .pill{background:#e2e8f0; border-color:#cbd5e1}
+
+  /* Mascot */
+  .mascot{ width:120px; height:120px; margin:18px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background: radial-gradient(circle at 35% 30%, #ffffff 0 10px, transparent 11px) , #ef4444; font-size:40px; box-shadow:inset 0 0 40px rgba(0,0,0,.15), var(--shadow)}
+  .bounce{animation:bounce .6s}
+  .shake{animation:shake .5s}
+  @keyframes bounce{0%{transform:translateY(0)}40%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  footer{opacity:.8; font-size:11px; text-align:center; padding:12px; color:var(--muted); padding-bottom:90px}
+
+  /* Writing pad */
+  .pad-wrap{display:grid; gap:8px}
+  .pad{background:#0b1526; border:1px dashed #334155; border-radius:12px; height:220px; touch-action:none}
+  [data-theme="light"] .pad{background:#f1f5f9; border-color:#cbd5e1}
+
+  /* Bottom Nav (mobile) */
+  .nav{position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:8px; background:rgba(2,6,23,.7); backdrop-filter: blur(10px) saturate(1.2); border-top:1px solid #1f2937; z-index:20}
+  [data-theme="light"] .nav{background:rgba(255,255,255,.7); border-top:1px solid #e5e7eb}
+  .nav button{border-radius:12px; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:4px}
+  .nav .active{outline:2px solid var(--accent)}
+
+  /* Time Attack + Leaderboard */
+  .board{width:100%; border-collapse:collapse; font-size:14px}
+  .board th,.board td{border-bottom:1px solid #243041; padding:8px; text-align:left}
+  [data-theme="light"] .board th,[data-theme="light"] .board td{border-bottom:1px solid #e5e7eb}
+
+  /* Confetti */
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:9999}
+  .confetti i{position:absolute; width:8px; height:14px; will-change:transform, opacity}
+</style>
+</head>
+<body>
+  <header>
+    <div class="date" id="date">—</div>
+    <div class="time" id="time">—</div>
+  </header>
+
+  <div class="wrap">
+    <div class="topbar" id="panel-home">
+      <section class="panel" aria-label="Pengaturan & Mode">
+        <h2>Mode & Pengaturan</h2>
+        <div class="controls">
+          <div class="group" role="group" aria-label="Pilih mode">
+            <button class="btn primary" id="mode-study" aria-pressed="true">Mode Belajar</button>
+            <button class="btn ghost" id="mode-quiz" aria-pressed="false">Mode Kuis</button>
+            <button class="btn ghost" id="mode-attack" aria-pressed="false">Time Attack ⏱️</button>
+            <button class="btn icon" id="toggleTheme" title="Tema Terang/Gelap" aria-label="Tema"><span id="themeIcon">🌙</span></button>
+          </div>
+          <div class="group">
+            <label for="deck">Dek:</label>
+            <select id="deck" aria-label="Dek latihan">
+              <option value="all">Semua</option>
+              <option value="hiragana">Hiragana</option>
+              <option value="katakana">Katakana</option>
+              <option value="favorites">⭐ Favorit</option>
+            </select>
+          </div>
+          <div class="group">
+            <label for="qtype">Tipe Soal:</label>
+            <select id="qtype" aria-label="Tipe soal kuis">
+              <option value="auto">Acak</option>
+              <option value="kana-meaning">Kana → Arti</option>
+              <option value="meaning-kana">Arti → Kana</option>
+              <option value="kana-romaji">Kana → Romaji</option>
+            </select>
+          </div>
+          <div class="group">
+            <button class="btn" id="shuffle" aria-label="Acak urutan kartu">Acak Kartu</button>
+            <button class="btn warn" id="resetProgress" aria-label="Reset progres">Reset Progres</button>
+          </div>
+        </div>
+        <div class="controls" style="margin-top:8px">
+          <div class="group">
+            <label for="search">Cari</label>
+            <input type="search" id="search" placeholder="Cari kana/arti/romaji" />
+          </div>
+          <div class="group">
+            <label for="fontsize">Ukuran Kana</label>
+            <input type="range" id="fontsize" min="22" max="42" value="26" />
+          </div>
+          <div class="group">
+            <label for="tts">Suara Jepang</label>
+            <input type="checkbox" id="tts" />
+          </div>
+          <div class="group">
+            <label for="daily">Target Harian</label>
+            <select id="daily">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="30">30</option>
+            </select>
+          </div>
+          <div class="group">
+            <label for="dueOnly">Hanya yang jatuh tempo</label>
+            <input type="checkbox" id="dueOnly" />
+          </div>
+          <div class="group">
+            <label for="wake">Tetap nyala</label>
+            <input type="checkbox" id="wake" />
+          </div>
+          <div class="group">
+            <span id="timerText" class="sub">00:00</span>
+            <button class="btn" id="timerToggle">Mulai</button>
+            <button class="btn" id="timerReset">Reset</button>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:8px">
+          <div class="pill">Skor: <span id="score">0</span></div>
+          <div class="pill">Benar: <span id="correct">0</span></div>
+          <div class="pill">Salah: <span id="wrong">0</span></div>
+          <div class="pill">Streak: <span id="streak">0</span> 🔥</div>
+          <div class="pill">Goal Harian: <span id="goalNow">0</span>/<span id="goalTarget">20</span></div>
+          <div class="pill">Streak Harian: <span id="dailyStreak">0</span> 🔗</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Progres Belajar">
+        <h2>Progres</h2>
+        <div class="progress">
+          <div class="progress-row">
+            <div>Hiragana</div>
+            <div class="bar" aria-label="Progres Hiragana"><span id="bar-hira"></span></div>
+            <div class="percent" id="pct-hira">0%</div>
+          </div>
+          <div class="progress-row">
+            <div>Katakana</div>
+            <div class="bar" aria-label="Progres Katakana"><span id="bar-kata"></span></div>
+            <div class="percent" id="pct-kata">0%</div>
+          </div>
+          <div class="progress-row">
+            <div>Goal Harian</div>
+            <div class="bar" aria-label="Goal Harian"><span id="bar-goal"></span></div>
+            <div class="percent" id="pct-goal">0%</div>
+          </div>
+        </div>
+        <div class="sub" style="margin-top:6px">Progres & SRS disimpan lokal di browser (offline).</div>
+      </section>
+    </div>
+
+    <div class="mascot" id="mascot" aria-hidden="true">😊</div>
+
+    <section class="panel" id="study-panel">
+      <h2>Mode Belajar — Ketuk kartu untuk flip (tahan 0.5s untuk ⭐)</h2>
+      <div class="grid" id="grid" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" id="quiz-panel" style="display:none">
+      <h2>Mode Kuis — Pilih jawaban yang benar</h2>
+      <div class="quiz" role="region" aria-live="polite">
+        <div class="quiz-card" id="quizCard">
+          <div>
+            <div class="prompt" id="prompt">—</div>
+            <div class="sub" id="subprompt">&nbsp;</div>
+          </div>
+        </div>
+        <div class="choices" id="choices"></div>
+        <div class="controls" style="justify-content:space-between">
+          <div class="group">
+            <button class="btn" id="hint">Petunjuk</button>
+            <span class="sub" id="hintText"></span>
+          </div>
+          <div class="group">
+            <button class="btn" id="speak">🔊 Baca</button>
+            <button class="btn success" id="next">Soal Berikutnya ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="attack-panel" style="display:none">
+      <h2>Time Attack — Jawab 20 soal secepatnya!</h2>
+      <div class="quiz" role="region">
+        <div class="stats" style="justify-content:space-between">
+          <div class="pill">Soal: <span id="atkNum">0</span>/20</div>
+          <div class="pill">Waktu: <span id="atkTime">00:00.0</span></div>
+          <div class="pill">Salah: <span id="atkWrong">0</span></div>
+        </div>
+        <div class="quiz-card"><div class="prompt" id="atkPrompt">Siap?</div></div>
+        <div class="choices" id="atkChoices"></div>
+        <div class="controls" style="justify-content:space-between">
+          <button class="btn primary" id="atkStart">Mulai ⏱️</button>
+          <button class="btn" id="atkSpeak">🔊 Baca</button>
+          <button class="btn warn" id="atkReset">Ulang</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Latihan Menulis (Gambar Kana)</h2>
+      <div class="pad-wrap">
+        <canvas id="pad" class="pad"></canvas>
+        <div class="controls">
+          <div class="group">
+            <button class="btn" id="clearPad">Bersihkan</button>
+            <button class="btn" id="savePad">Simpan Gambar</button>
+          </div>
+          <div class="group">
+            <label for="lineWidth">Ketebalan</label>
+            <input type="range" id="lineWidth" min="2" max="18" value="6" />
+          </div>
+        </div>
+        <a id="downloadLink" style="display:none" download="kana.png">Download</a>
+      </div>
+    </section>
+
+    <section class="panel" id="leader-panel" style="display:none">
+      <h2>Leaderboard & Badge</h2>
+      <div class="controls">
+        <div class="group"><button class="btn" id="clearBoard">Hapus Riwayat</button></div>
+      </div>
+      <table class="board" id="board">
+        <thead><tr><th>Peringkat</th><th>Waktu</th><th>Tanggal</th><th>Mode</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="margin-top:10px">
+        <div class="stats">
+          <div class="pill">Badge: <span id="badgeStreak">—</span></div>
+          <div class="pill">Badge: <span id="badgeSpeed">—</span></div>
+          <div class="pill">Badge: <span id="badgeDaily">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Tambah Kartu Custom</h2>
+      <div class="controls">
+        <input type="text" id="newKana" placeholder="Kana (例: あ / ア / テーブル)" />
+        <input type="text" id="newRomaji" placeholder="Romaji (例: a / a / teeburu)" />
+        <input type="text" id="newMeaning" placeholder="Arti (例: huruf A / meja)" />
+        <select id="newDeck">
+          <option value="hiragana">Hiragana</option>
+          <option value="katakana">Katakana</option>
+        </select>
+        <button class="btn" id="addCard">Tambah</button>
+        <button class="btn" id="exportData">Export</button>
+        <button class="btn" id="importData">Import</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+      </div>
+      <div class="sub">Kartu custom & progres akan tersimpan lokal. Bisa di-export ke file JSON dan di-import lagi.</div>
+    </section>
+  </div>
+
+  <footer>Tips: Centang "Suara Jepang" agar pertanyaan dibacakan. Target harian reset otomatis tiap hari. Geser kiri/kanan di kartu kuis untuk ganti soal. Tahan kartu di mode belajar untuk ⭐. Tambahkan ke Home Screen untuk akses cepat.</footer>
+
+  <!-- Bottom Navigation -->
+  <div class="nav" role="tablist" aria-label="Navigasi">
+    <button class="btn" data-tab="home" aria-selected="true">🏠<span>Beranda</span></button>
+    <button class="btn" data-tab="quiz">🧩<span>Kuis</span></button>
+    <button class="btn" data-tab="attack">⏱️<span>Attack</span></button>
+    <button class="btn" data-tab="leader">🏆<span>Papan</span></button>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+<script>
+  // ==== Waktu & Tanggal ====
+  function updateTime(){
+    const now = new Date();
+    const timeOptions = { hour:'2-digit', minute:'2-digit', hour12:true };
+    document.getElementById('time').textContent = now.toLocaleTimeString('id-ID', timeOptions);
+    const dayName = now.toLocaleDateString('id-ID', { weekday:'long' });
+    const day = now.getDate();
+    const month = now.toLocaleDateString('id-ID', { month:'long' });
+    document.getElementById('date').textContent = `${dayName}, ${day} ${month}`;
+  }
+  setInterval(updateTime, 1000); updateTime();
+
+  // ==== Tema (Light/Dark) ====
+  const savedTheme = localStorage.getItem('kana-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if(savedTheme==='light') document.getElementById('themeIcon').textContent = '☀️';
+  document.getElementById('toggleTheme').addEventListener('click', ()=>{
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kana-theme', next);
+    document.getElementById('themeIcon').textContent = next==='light' ? '☀️' : '🌙';
+  });
+
+  // ==== Data Kartu ====
+  /** { id:'unik', kana:'に', romaji:'ni', meaning:'dua', deck:'hiragana'|'katakana' } */
+  const BASE_CARDS = [
+    // Hiragana dasar
+    {id:'h-ni', kana:'に', romaji:'ni', meaning:'dua', deck:'hiragana'},
+    {id:'h-ha', kana:'は', romaji:'ha', meaning:'partikel topik/ha', deck:'hiragana'},
+    {id:'h-na', kana:'な', romaji:'na', meaning:'na', deck:'hiragana'},
+    {id:'h-ji', kana:'じ', romaji:'ji', meaning:'ji', deck:'hiragana'},
+    {id:'h-sha', kana:'しゃ', romaji:'sha', meaning:'sha', deck:'hiragana'},
+    {id:'h-hanaji', kana:'はなぢ', romaji:'hanaji', meaning:'mimisan', deck:'hiragana'},
+    {id:'h-ichigatsu', kana:'いちがつ', romaji:'ichigatsu', meaning:'bulan Januari', deck:'hiragana'},
+    {id:'h-jyuuichigatsu', kana:'じゅういちがつ', romaji:'juuichigatsu', meaning:'bulan November', deck:'hiragana'},
+    {id:'h-shisha', kana:'ししゃ', romaji:'shisha', meaning:'orang meninggal', deck:'hiragana'},
+    {id:'h-mizu', kana:'みず', romaji:'mizu', meaning:'air', deck:'hiragana'},
+    {id:'h-hana', kana:'はな', romaji:'hana', meaning:'bunga; hidung', deck:'hiragana'},
+
+    // Katakana umum
+    {id:'k-teeburu', kana:'テーブル', romaji:'teeburu', meaning:'meja', deck:'katakana'},
+    {id:'k-kohi', kana:'コーヒー', romaji:'koohii', meaning:'kopi', deck:'katakana'},
+    {id:'k-suushi', kana:'スシ', romaji:'sushi', meaning:'sushi', deck:'katakana'},
+    {id:'k-taipu', kana:'タイプ', romaji:'taipu', meaning:'tipe', deck:'katakana'},
+    {id:'k-basuke', kana:'バスケ', romaji:'basuke', meaning:'basket', deck:'katakana'},
+    {id:'k-piza', kana:'ピザ', romaji:'piza', meaning:'pizza', deck:'katakana'},
+
+    // Campuran kosakata pendek
+    {id:'h-neko', kana:'ねこ', romaji:'neko', meaning:'kucing', deck:'hiragana'},
+    {id:'h-inu', kana:'いぬ', romaji:'inu', meaning:'anjing', deck:'hiragana'},
+    {id:'h-ame', kana:'あめ', romaji:'ame', meaning:'hujan/permen', deck:'hiragana'},
+    {id:'h-yama', kana:'やま', romaji:'yama', meaning:'gunung', deck:'hiragana'},
+  ];
+
+  const CUSTOM_CARDS = JSON.parse(localStorage.getItem('custom-cards')||'[]');
+  let CARDS = [...BASE_CARDS, ...CUSTOM_CARDS];
+
+  // ==== Favorit ====
+  const FAVORITES = new Set(JSON.parse(localStorage.getItem('kana-favs')||'[]'));
+  function toggleFav(id){
+    if(FAVORITES.has(id)) FAVORITES.delete(id); else FAVORITES.add(id);
+    localStorage.setItem('kana-favs', JSON.stringify([...FAVORITES]));
+    renderGrid();
+  }
+
+  // ==== SRS (spaced repetition) sederhana ====
+  const SRS_STEPS = [0, 4/24, 1, 3, 7, 14];
+  const SRS = JSON.parse(localStorage.getItem('srs-state')||'{}'); // {id:{level,nextDue}}
+  function ensureSRS(){
+    CARDS.forEach(c=>{
+      if(!SRS[c.id]) SRS[c.id] = { level:0, nextDue:0 };
+    });
+    localStorage.setItem('srs-state', JSON.stringify(SRS));
+  }
+
+  // ==== State & Persistensi ====
+  const STATE = {
+    mode:'study', deck:'all', qtype:'auto',
+    score:0, correct:0, wrong:0, streak:0,
+    learned:new Set(JSON.parse(localStorage.getItem('learned-ids')||'[]')),
+    tts: localStorage.getItem('tts')==='1',
+    goalTarget: parseInt(localStorage.getItem('goalTarget')||'20',10),
+    goalNow: (()=>{ const d = localStorage.getItem('goalDate'); const today = new Date().toDateString(); if(d!==today){ localStorage.setItem('goalDate', today); localStorage.setItem('goalNow','0'); // streak harian
+      const last = localStorage.getItem('streakDate'); const lastCount = parseInt(localStorage.getItem('dailyStreak')||'0',10); const yesterday = new Date(Date.now()-86400000).toDateString();
+      if(last===yesterday){ localStorage.setItem('dailyStreak', String(lastCount)); } // keep, increment saat goal selesai
+      else if(last!==today){ localStorage.setItem('dailyStreak','0'); localStorage.removeItem('streakDate'); }
+      return 0;} return parseInt(localStorage.getItem('goalNow')||'0',10); })(),
+    dueOnly: localStorage.getItem('dueOnly')==='1',
+    fontSize: parseInt(localStorage.getItem('kana-size')||'26',10),
+  };
+  function saveLearned(){ localStorage.setItem('learned-ids', JSON.stringify([...STATE.learned])); }
+
+  // ==== Utilitas ====
+  const $ = s => document.querySelector(s);
+  function sample(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
+  function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
+
+  // ==== Progres ====
+  function updateProgress(){
+    const hiraTotal = CARDS.filter(c=>c.deck==='hiragana').length;
+    const kataTotal = CARDS.filter(c=>c.deck==='katakana').length;
+    const hiraDone = [...STATE.learned].filter(id=>CARDS.find(c=>c.id===id && c.deck==='hiragana')).length;
+    const kataDone = [...STATE.learned].filter(id=>CARDS.find(c=>c.id===id && c.deck==='katakana')).length;
+    const hiraPct = Math.round((hiraDone/Math.max(hiraTotal,1))*100)||0;
+    const kataPct = Math.round((kataDone/Math.max(kataTotal,1))*100)||0;
+    $('#bar-hira').style.width = hiraPct+'%';
+    $('#pct-hira').textContent = `${hiraPct}% (${hiraDone}/${hiraTotal})`;
+    $('#bar-kata').style.width = kataPct+'%';
+    $('#pct-kata').textContent = `${kataPct}% (${kataDone}/${kataTotal})`;
+
+    // goal harian
+    const gPct = Math.min(100, Math.round((STATE.goalNow/Math.max(STATE.goalTarget,1))*100));
+    $('#bar-goal').style.width = gPct+'%';
+    $('#pct-goal').textContent = `${gPct}% (${STATE.goalNow}/${STATE.goalTarget})`;
+    $('#goalNow').textContent = STATE.goalNow; $('#goalTarget').textContent = STATE.goalTarget;
+
+    // jika goal tercapai, tambah streak harian + confetti
+    if(STATE.goalNow>=STATE.goalTarget){
+      const today = new Date().toDateString();
+      if(localStorage.getItem('streakDate')!==today){
+        const cur = parseInt(localStorage.getItem('dailyStreak')||'0',10)+1;
+        localStorage.setItem('dailyStreak', String(cur));
+        localStorage.setItem('streakDate', today);
+        celebrate();
+      }
+    }
+    $('#dailyStreak').textContent = localStorage.getItem('dailyStreak')||'0';
+    updateBadges();
+  }
+
+  // ==== Study Grid ====
+  function renderGrid(){
+    const grid = $('#grid'); grid.innerHTML='';
+    const query = $('#search').value?.toLowerCase()||'';
+    const cards = CARDS.filter(c=> {
+      const byDeck = STATE.deck==='all' ? true : (STATE.deck==='favorites' ? FAVORITES.has(c.id) : c.deck===STATE.deck);
+      const byQuery = !query || c.kana.includes(query) || c.romaji.toLowerCase().includes(query) || c.meaning.toLowerCase().includes(query);
+      return byDeck && byQuery;
+    });
+    cards.forEach(c=>{
+      const item = document.createElement('div'); item.className='card'; item.title='Ketuk untuk flip. Tahan 0.5s untuk favorit.';
+      item.innerHTML = `
+        <div class="card-inner">
+          <div class="face front"><div class="tag">${c.deck}</div><div>${c.kana}</div><div class="fav" role="img" aria-label="favorit">${FAVORITES.has(c.id)?'⭐':''}</div></div>
+          <div class="face back"><div><div style="font-weight:700;margin-bottom:4px">${c.meaning}</div><div class="sub">/${c.romaji}/</div></div></div>
+        </div>`;
+      item.addEventListener('click', ()=> item.classList.toggle('flipped'));
+      let pressT; const start=()=>{ pressT=setTimeout(()=>{ toggleFav(c.id); vibrate(20); },500); };
+      const cancel=()=>{ clearTimeout(pressT); };
+      item.addEventListener('mousedown', start); item.addEventListener('mouseup', cancel); item.addEventListener('mouseleave', cancel);
+      item.addEventListener('touchstart', start, {passive:true}); item.addEventListener('touchend', cancel);
+      grid.appendChild(item);
+    });
+  }
+
+  // ==== Quiz ====
+  let current=null, currentType='kana-meaning', answered=false;
+  function duePool(){
+    const now = Date.now();
+    let pool = CARDS.filter(c=> {
+      if(STATE.deck==='favorites') return FAVORITES.has(c.id);
+      return STATE.deck==='all' ? true : c.deck===STATE.deck;
+    });
+    const due = pool.filter(c=> (SRS[c.id]?.nextDue||0) <= now);
+    if(STATE.dueOnly) return due.length? due : [];
+    return due.length? due : pool;
+  }
+
+  function nextQuestion(){
+    answered=false; $('#hintText').textContent='';
+    const pool = duePool();
+    if(pool.length===0){
+      $('#prompt').textContent = 'Tidak ada kartu jatuh tempo. Matikan filter atau tambah kartu.';
+      $('#subprompt').textContent = 'Cek "Hanya yang jatuh tempo" atau ganti dek.';
+      $('#choices').innerHTML='';
+      return;
+    }
+    current = sample(pool);
+    currentType = STATE.qtype==='auto' ? sample(['kana-meaning','meaning-kana','kana-romaji']) : STATE.qtype;
+
+    const promptEl = $('#prompt'); const subEl = $('#subprompt'); const choicesEl = $('#choices');
+    choicesEl.innerHTML='';
+    let correctText = '', promptText = '', subText='';
+    if(currentType==='kana-meaning'){
+      promptText = current.kana; correctText = current.meaning; subText = 'Pilih arti yang benar';
+      makeChoices(CARDS.map(c=>c.meaning), correctText);
+    }else if(currentType==='meaning-kana'){
+      promptText = current.meaning; correctText = current.kana; subText = 'Pilih kana yang sesuai';
+      makeChoices(CARDS.map(c=>c.kana), correctText);
+    }else{ // kana-romaji
+      promptText = current.kana; correctText = current.romaji; subText = 'Pilih romaji yang benar';
+      makeChoices(CARDS.map(c=>c.romaji), correctText);
+    }
+    promptEl.textContent = promptText;
+    subEl.textContent = subText + (STATE.deck!=='all'?` • Dek: ${STATE.deck}`:'');
+    $('#hint').disabled=false; $('#hintText').textContent='';
+    if(STATE.tts) speak(current.kana);
+  }
+
+  function makeChoices(all, correct){
+    const choicesEl = $('#choices');
+    const uniq = [...new Set(all.filter(Boolean))];
+    const set = new Set([correct]);
+    while(set.size<4){ set.add(sample(uniq)) }
+    const opts = shuffle([...set]);
+    opts.forEach(txt=>{
+      const btn = document.createElement('button'); btn.className='choice'; btn.textContent = txt;
+      btn.addEventListener('click',()=>selectChoice(btn, txt===correct));
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function scheduleNext(id, good){
+    const s = SRS[id] || {level:0,nextDue:0};
+    if(good){ s.level = Math.min(s.level+1, SRS_STEPS.length-1); }
+    else { s.level = Math.max(0, s.level-1); }
+    const days = SRS_STEPS[s.level];
+    const ms = days*24*60*60*1000;
+    s.nextDue = Date.now() + ms;
+    SRS[id] = s;
+    localStorage.setItem('srs-state', JSON.stringify(SRS));
+  }
+
+  function selectChoice(btn, isCorrect){
+    if(answered) return; answered=true;
+    const mascot = $('#mascot');
+    if(isCorrect){
+      btn.classList.add('correct');
+      ding(true); vibrate(30);
+      STATE.score += 10; STATE.correct += 1; STATE.streak += 1; STATE.goalNow += 1; localStorage.setItem('goalNow', STATE.goalNow);
+      STATE.learned.add(current.id); saveLearned(); updateProgress();
+      scheduleNext(current.id, true);
+      mascot.classList.remove('shake'); mascot.classList.add('bounce');
+      if(STATE.streak>0 && STATE.streak%10===0) celebrate();
+      setTimeout(()=>mascot.classList.remove('bounce'), 600);
+    } else {
+      btn.classList.add('wrong');
+      ding(false); vibrate([40,40,40]);
+      STATE.score = Math.max(0, STATE.score-2); STATE.wrong += 1; STATE.streak = 0;
+      scheduleNext(current.id, false);
+      mascot.classList.remove('bounce'); mascot.classList.add('shake');
+      setTimeout(()=>mascot.classList.remove('shake'), 500);
+      [...document.querySelectorAll('.choice')].forEach(ch=>{ if(ch.textContent===getCorrectText()) ch.classList.add('correct') });
+    }
+    refreshStats();
+  }
+
+  function getCorrectText(){
+    if(!current) return '';
+    if(currentType==='kana-meaning') return current.meaning;
+    if(currentType==='meaning-kana') return current.kana;
+    return current.romaji;
+  }
+
+  function refreshStats(){
+    $('#score').textContent = STATE.score;
+    $('#correct').textContent = STATE.correct;
+    $('#wrong').textContent = STATE.wrong;
+    $('#streak').textContent = STATE.streak;
+  }
+
+  // Swipe untuk next & hint/suara
+  ;(()=>{
+    const el = document.getElementById('quizCard');
+    let x0=0,y0=0,t0=0;
+    function start(e){ const t=e.touches?e.touches[0]:e; x0=t.clientX; y0=t.clientY; t0=Date.now(); }
+    function end(e){ const t=e.changedTouches?e.changedTouches[0]:e; const dx=t.clientX-x0; const dy=t.clientY-y0; const dt=Date.now()-t0; if(dt<800){ if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)){ nextQuestion(); } else if(Math.abs(dy)>60){ if(dy<0) { if(current) speak(current.kana); } else { document.getElementById('hint').click(); } } } }
+    el.addEventListener('mousedown', start); window.addEventListener('mouseup', end);
+    el.addEventListener('touchstart', start, {passive:true}); el.addEventListener('touchend', end);
+  })();
+
+  // ==== Time Attack ====
+  let atkTimer=null, atkT=0, atkN=0, atkWrong=0, atkCur=null, atkType='kana-meaning';
+  function atkFmt(ms){ const s=Math.floor(ms/1000); const cs=Math.floor((ms%1000)/100); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}.${cs}` }
+  function atkMakeChoices(all, correct){
+    const el = $('#atkChoices'); el.innerHTML='';
+    const uniq=[...new Set(all.filter(Boolean))]; const set=new Set([correct]);
+    while(set.size<4){ set.add(sample(uniq)) }
+    shuffle([...set]).forEach(t=>{
+      const b=document.createElement('button'); b.className='choice'; b.textContent=t;
+      b.addEventListener('click', ()=> atkPick(t===correct)); el.appendChild(b);
+    });
+  }
+  function atkNext(){
+    const pool = duePool(); if(pool.length===0){ $('#atkPrompt').textContent='Tidak ada kartu jatuh tempo.'; $('#atkChoices').innerHTML=''; return; }
+    atkCur = sample(pool); atkType = sample(['kana-meaning','meaning-kana','kana-romaji']);
+    let correct, prompt;
+    if(atkType==='kana-meaning'){ prompt=atkCur.kana; correct=atkCur.meaning; atkMakeChoices(CARDS.map(c=>c.meaning), correct); }
+    else if(atkType==='meaning-kana'){ prompt=atkCur.meaning; correct=atkCur.kana; atkMakeChoices(CARDS.map(c=>c.kana), correct); }
+    else { prompt=atkCur.kana; correct=atkCur.romaji; atkMakeChoices(CARDS.map(c=>c.romaji), correct); }
+    $('#atkPrompt').textContent=prompt;
+    $('#atkNum').textContent=atkN+1;
+    $('#atkWrong').textContent=atkWrong;
+    if(STATE.tts) speak(atkCur.kana);
+  }
+  function atkPick(ok){
+    if(!atkTimer) return;
+    if(ok){ STATE.goalNow+=1; localStorage.setItem('goalNow', STATE.goalNow); updateProgress(); atkN++; ding(true); if(atkN>=20){ atkFinish(); return; } atkNext(); }
+    else { atkWrong++; $('#atkWrong').textContent=String(atkWrong); ding(false); vibrate([30,30,30]); }
+  }
+  function atkStart(){
+    atkT=0; atkN=0; atkWrong=0; $('#atkTime').textContent='00:00.0';
+    atkTimer=setInterval(()=>{ atkT+=100; $('#atkTime').textContent=atkFmt(atkT); },100);
+    atkNext();
+  }
+  function atkFinish(){
+    clearInterval(atkTimer); atkTimer=null; celebrate();
+    const rec = { t:atkT, d:new Date().toLocaleString('id-ID'), mode: 'Time Attack', wrong: atkWrong };
+    const board = JSON.parse(localStorage.getItem('time-board')||'[]');
+    board.push(rec); board.sort((a,b)=>a.t-b.t); const top = board.slice(0,10); localStorage.setItem('time-board', JSON.stringify(top));
+    renderBoard();
+  }
+  document.getElementById('atkStart').addEventListener('click', atkStart);
+  document.getElementById('atkReset').addEventListener('click', ()=>{ clearInterval(atkTimer); atkTimer=null; atkT=0; atkN=0; atkWrong=0; $('#atkTime').textContent='00:00.0'; $('#atkPrompt').textContent='Siap?'; $('#atkChoices').innerHTML=''; });
+  document.getElementById('atkSpeak').addEventListener('click',()=>{ if(atkCur) speak(atkCur.kana); });
+
+  // ==== Suara (SpeechSynthesis) ====
+  function speak(text){
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = 0.9; u.pitch = 1.0; u.volume = 1.0;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  // ==== UI Handler ====
+  function switchMode(m){
+    STATE.mode=m;
+    document.getElementById('mode-study').setAttribute('aria-pressed', m==='study');
+    document.getElementById('mode-quiz').setAttribute('aria-pressed', m==='quiz');
+    document.getElementById('mode-attack').setAttribute('aria-pressed', m==='attack');
+    document.getElementById('study-panel').style.display = m==='study'? 'block':'none';
+    document.getElementById('quiz-panel').style.display = m==='quiz'? 'block':'none';
+    document.getElementById('attack-panel').style.display = m==='attack'? 'block':'none';
+    if(m==='quiz') nextQuestion();
+  }
+
+  document.getElementById('mode-study').addEventListener('click',()=>switchMode('study'));
+  document.getElementById('mode-quiz').addEventListener('click',()=>switchMode('quiz'));
+  document.getElementById('mode-attack').addEventListener('click',()=>switchMode('attack'));
+  document.getElementById('deck').addEventListener('change',e=>{ STATE.deck=e.target.value; renderGrid(); nextQuestion(); });
+  document.getElementById('qtype').addEventListener('change',e=>{ STATE.qtype=e.target.value; nextQuestion(); });
+  document.getElementById('shuffle').addEventListener('click',()=>{ shuffle(CARDS); renderGrid(); nextQuestion(); });
+  document.getElementById('next').addEventListener('click',()=> nextQuestion());
+  document.getElementById('hint').addEventListener('click',()=>{
+    if(!current) return; document.getElementById('hint').disabled=true;
+    const text = `Petunjuk: /${current.romaji}/ · ${current.meaning}`;
+    document.getElementById('hintText').textContent = text;
+  });
+  document.getElementById('resetProgress').addEventListener('click',()=>{
+    if(confirm('Reset progres, skor, dan SRS?')){
+      STATE.learned.clear(); saveLearned(); STATE.score=STATE.correct=STATE.wrong=STATE.streak=0; STATE.goalNow=0; localStorage.setItem('goalNow','0');
+      localStorage.removeItem('srs-state'); ensureSRS(); updateProgress(); refreshStats();
+    }
+  });
+  document.getElementById('fontsize').addEventListener('input',e=>{ document.documentElement.style.setProperty('--kana-size', e.target.value+'px'); localStorage.setItem('kana-size', e.target.value); });
+  document.getElementById('tts').addEventListener('change',e=>{ STATE.tts=e.target.checked; localStorage.setItem('tts', e.target.checked?'1':'0'); if(STATE.tts && current) speak(current.kana); });
+  document.getElementById('speak').addEventListener('click',()=>{ if(current) speak(current.kana); });
+  document.getElementById('daily').addEventListener('change',e=>{ STATE.goalTarget=parseInt(e.target.value,10); localStorage.setItem('goalTarget', STATE.goalTarget); updateProgress(); });
+  document.getElementById('search').addEventListener('input', renderGrid);
+  document.getElementById('dueOnly').addEventListener('change', e=>{ STATE.dueOnly=e.target.checked; localStorage.setItem('dueOnly', e.target.checked?'1':'0'); nextQuestion(); });
+
+  // ==== Writing Pad ====
+  const pad = document.getElementById('pad'); const ctxp = pad.getContext('2d');
+  function resizePad(){ pad.width = pad.clientWidth * devicePixelRatio; pad.height = pad.clientHeight * devicePixelRatio; ctxp.setTransform(1,0,0,1,0,0); ctxp.scale(devicePixelRatio, devicePixelRatio); ctxp.lineJoin='round'; ctxp.lineCap='round'; ctxp.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--text'); ctxp.lineWidth = parseInt(document.getElementById('lineWidth').value,10); }
+  const pos = {x:0,y:0,draw:false};
+  function getXY(e){ const r = pad.getBoundingClientRect(); const t = (e.touches? e.touches[0]: e); return {x:t.clientX - r.left, y:t.clientY - r.top}; }
+  function start(e){ pos.draw=true; const p=getXY(e); pos.x=p.x; pos.y=p.y; }
+  function move(e){ if(!pos.draw) return; const p=getXY(e); ctxp.beginPath(); ctxp.moveTo(pos.x,pos.y); ctxp.lineTo(p.x,p.y); ctxp.stroke(); pos.x=p.x; pos.y=p.y; e.preventDefault(); }
+  function end(){ pos.draw=false; }
+  pad.addEventListener('mousedown',start); pad.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  pad.addEventListener('touchstart',start,{passive:false}); pad.addEventListener('touchmove',move,{passive:false}); window.addEventListener('touchend',end);
+  window.addEventListener('resize', resizePad); resizePad();
+  document.getElementById('lineWidth').addEventListener('input',e=>{ ctxp.lineWidth=parseInt(e.target.value,10); });
+  document.getElementById('clearPad').addEventListener('click',()=>{ ctxp.clearRect(0,0,pad.width,pad.height); });
+  document.getElementById('savePad').addEventListener('click',()=>{
+    const url = pad.toDataURL('image/png'); const a = document.getElementById('downloadLink'); a.href=url; a.style.display='inline-block'; a.click();
+  });
+
+  // ==== Custom Card: add / export / import ====
+  document.getElementById('addCard').addEventListener('click',()=>{
+    const kana = document.getElementById('newKana').value.trim();
+    const romaji = document.getElementById('newRomaji').value.trim();
+    const meaning = document.getElementById('newMeaning').value.trim();
+    const deck = document.getElementById('newDeck').value;
+    if(!kana||!romaji||!meaning) return alert('Lengkapi semua kolom.');
+    const id = `${deck}-custom-${Date.now()}`;
+    const card = {id,kana,romaji,meaning,deck};
+    CUSTOM_CARDS.push(card); localStorage.setItem('custom-cards', JSON.stringify(CUSTOM_CARDS));
+    CARDS = [...BASE_CARDS, ...CUSTOM_CARDS]; ensureSRS(); renderGrid(); alert('Kartu ditambahkan!');
+    document.getElementById('newKana').value=''; document.getElementById('newRomaji').value=''; document.getElementById('newMeaning').value='';
+  });
+
+  document.getElementById('exportData').addEventListener('click',()=>{
+    const data = { custom:CUSTOM_CARDS, learned:[...STATE.learned], srs:SRS, goalTarget:STATE.goalTarget, favs:[...FAVORITES] };
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='kana-progress.json'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importData').addEventListener('click',()=> document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change',e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader(); reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(Array.isArray(data.custom)) localStorage.setItem('custom-cards', JSON.stringify(data.custom));
+        if(Array.isArray(data.learned)) localStorage.setItem('learned-ids', JSON.stringify(data.learned));
+        if(data.srs && typeof data.srs==='object') localStorage.setItem('srs-state', JSON.stringify(data.srs));
+        if(data.goalTarget) localStorage.setItem('goalTarget', String(data.goalTarget));
+        if(Array.isArray(data.favs)) localStorage.setItem('kana-favs', JSON.stringify(data.favs));
+        location.reload();
+      }catch(err){ alert('File tidak valid.'); }
+    };
+    reader.readAsText(f);
+  });
+
+  // ==== Wake Lock (Tetap Nyala) ====
+  let wakeLock=null; async function requestWake(){ try{ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ document.getElementById('wake').checked=false; }); }catch(e){ console.log('Wake Lock tidak didukung'); document.getElementById('wake').checked=false; }}
+  document.getElementById('wake').addEventListener('change', e=>{ if(e.target.checked) requestWake(); else { if(wakeLock) { wakeLock.release(); wakeLock=null; } } });
+
+  // ==== Timer Sesi ====
+  let timer=null, sec=0; function fmt(n){ return String(Math.floor(n/60)).padStart(2,'0')+":"+String(n%60).padStart(2,'0'); }
+  function tick(){ sec++; document.getElementById('timerText').textContent = fmt(sec); }
+  document.getElementById('timerToggle').addEventListener('click',()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById('timerToggle').textContent='Mulai'; } else { timer=setInterval(tick,1000); document.getElementById('timerToggle').textContent='Jeda'; }});
+  document.getElementById('timerReset').addEventListener('click',()=>{ clearInterval(timer); timer=null; sec=0; document.getElementById('timerText').textContent='00:00'; document.getElementById('timerToggle').textContent='Mulai'; });
+
+  // ==== Audio Feedback sederhana ====
+  const ctxAudio = (window.AudioContext||window.webkitAudioContext) ? new (window.AudioContext||window.webkitAudioContext)() : null;
+  function beep(freq=880,dur=0.08,gain=0.04){ if(!ctxAudio) return; const o=ctxAudio.createOscillator(); const g=ctxAudio.createGain(); o.type='sine'; o.frequency.value=freq; g.gain.value=gain; o.connect(g).connect(ctxAudio.destination); o.start(); setTimeout(()=>o.stop(), dur*1000); }
+  function ding(ok){ if(ok){ beep(880,0.07,0.06); setTimeout(()=>beep(1320,0.09,0.06), 70);} else { beep(220,0.14,0.06);} }
+
+  // ==== Confetti ====
+  function celebrate(){
+    const host = document.getElementById('confetti'); host.innerHTML='';
+    const n=120; for(let i=0;i<n;i++){
+      const p=document.createElement('i');
+      const x=Math.random()*100; const d=8+Math.random()*14; const rot=Math.random()*360; const h=Math.floor(Math.random()*360);
+      p.style.left=x+'%'; p.style.transform=`translateY(-20px) rotate(${rot}deg)`; p.style.opacity='1';
+      p.style.background=`hsl(${h} 90% 60%)`; p.style.animation=`drop${i} 1200ms cubic-bezier(.2,.6,.4,1) forwards`;
+      const key=`@keyframes drop${i}{0%{transform:translate(${(Math.random()*20-10)}px,-20px) rotate(${rot}deg); opacity:1} 100%{transform:translate(${(Math.random()*80-40)}px,110vh) rotate(${rot+720}deg); opacity:0}}`;
+      const st=document.createElement('style'); st.textContent=key; document.head.appendChild(st);
+      host.appendChild(p);
+    }
+    setTimeout(()=> host.innerHTML='', 1500);
+  }
+
+  // ==== Bottom Nav ====
+  const tabs = document.querySelectorAll('.nav [data-tab]');
+  function showTab(key){
+    tabs.forEach(b=> b.classList.toggle('active', b.dataset.tab===key));
+    document.getElementById('panel-home').style.display = key==='home'? 'grid':'none';
+    document.getElementById('study-panel').style.display = key==='home' && STATE.mode==='study'? 'block' : (key==='home'? 'none': document.getElementById('study-panel').style.display);
+    document.getElementById('quiz-panel').style.display = key==='quiz'? 'block':'none';
+    document.getElementById('attack-panel').style.display = key==='attack'? 'block':'none';
+    document.getElementById('leader-panel').style.display = key==='leader'? 'block':'none';
+    if(key==='quiz') nextQuestion();
+    if(key==='leader') renderBoard();
+  }
+  tabs.forEach(b=> b.addEventListener('click', ()=> showTab(b.dataset.tab)));
+
+  // ==== Leaderboard ====
+  function renderBoard(){
+    const body = document.querySelector('#board tbody'); body.innerHTML='';
+    const board = JSON.parse(localStorage.getItem('time-board')||'[]');
+    board.forEach((r,i)=>{
+      const tr=document.createElement('tr');
+      const time=atkFmt(r.t);
+      tr.innerHTML=`<td>${i+1}</td><td>${time}${r.wrong?` (+${r.wrong} salah)`:''}</td><td>${r.d}</td><td>${r.mode}</td>`; body.appendChild(tr);
+    });
+    updateBadges();
+  }
+  document.getElementById('clearBoard').addEventListener('click',()=>{ if(confirm('Hapus semua catatan leaderboard?')){ localStorage.removeItem('time-board'); renderBoard(); }});
+
+  // ==== Badges ====
+  function updateBadges(){
+    const ds = parseInt(localStorage.getItem('dailyStreak')||'0',10);
+    document.getElementById('badgeDaily').textContent = ds>=7? '🔥 7 Hari Beruntun' : (ds>=3? '✨ 3 Hari' : '—');
+    const top = JSON.parse(localStorage.getItem('time-board')||'[]')[0];
+    document.getElementById('badgeSpeed').textContent = top? `⚡ ${atkFmt(top.t)}` : '—';
+    const st = STATE.streak; document.getElementById('badgeStreak').textContent = st>=20? '💎 Streak 20' : (st>=10? '🏅 Streak 10' : '—');
+  }
+
+  // ==== Init ====
+  ensureSRS(); document.getElementById('tts').checked = STATE.tts; document.documentElement.style.setProperty('--kana-size', STATE.fontSize+'px'); document.getElementById('fontsize').value=STATE.fontSize; document.getElementById('dueOnly').checked = STATE.dueOnly; renderGrid(); updateProgress(); refreshStats();
+  document.getElementById('daily').value = String(STATE.goalTarget);
+  document.getElementById('goalTarget').textContent = STATE.goalTarget;
+  showTab('home');
+
+  // ==== PWA Install (A2HS) hint sederhana ====
+  let deferredPrompt=null; window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt=e; const btn=document.createElement('button'); btn.className='btn primary'; btn.textContent='➕ Tambah ke Home Screen'; btn.style.margin='10px auto'; const wrap=document.querySelector('.wrap'); wrap.insertBefore(btn, wrap.firstChild); btn.addEventListener('click', async ()=>{ btn.disabled=true; if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; btn.remove(); } }); });
+</script>
+</body>
+</html>
